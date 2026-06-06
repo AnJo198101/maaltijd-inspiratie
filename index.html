@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Avondeten">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<title>Avondeten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --groen: #5d7466;
+    --roos: #a67c76;
+    --creme: #faf9f6;
+    --donker: #2c2c2a;
+    --zacht: #e8e2da;
+    --wit: #ffffff;
+    --schaduw: rgba(44,44,42,0.08);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--creme);
+    color: var(--donker);
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+
+  /* NAVIGATIE */
+  nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--wit);
+    border-top: 1px solid var(--zacht);
+    display: flex;
+    z-index: 100;
+    box-shadow: 0 -4px 20px var(--schaduw);
+  }
+
+  nav button {
+    flex: 1;
+    padding: 12px 8px 16px;
+    border: none;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: #aaa;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.2s;
+  }
+
+  nav button.actief { color: var(--groen); }
+  nav button svg { width: 22px; height: 22px; }
+
+  /* SCHERMEN */
+  .scherm { display: none; padding: 0 0 20px; }
+  .scherm.actief { display: block; }
+
+  /* HEADER */
+  .header {
+    background: var(--groen);
+    padding: 52px 20px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+
+  .header h1 {
+    font-family: 'Lora', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--wit);
+    margin-bottom: 4px;
+  }
+
+  .header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 300;
+  }
+
+  /* FILTER BAR */
+  .filterbar {
+    padding: 16px 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .filter-rij {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--zacht);
+    background: var(--wit);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--donker);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .chip.aan {
+    background: var(--groen);
+    border-color: var(--groen);
+    color: var(--wit);
+  }
+
+  .chip.persoon.aan {
+    background: var(--roos);
+    border-color: var(--roos);
+  }
+
+  /* VERRASSING */
+  .verrassing-knop {
+    margin: 16px 20px 0;
+    width: calc(100% - 40px);
+    padding: 14px;
+    background: var(--roos);
+    color: var(--wit);
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Lora', serif;
+    font-size: 16px;
+    font-style: italic;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .verrassing-knop:active { opacity: 0.85; }
+
+  /* GERECHT KAARTEN */
+  .kaarten {
+    padding: 16px 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .kaart {
+    background: var(--wit);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 2px 12px var(--schaduw);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kaart:active {
+    transform: scale(0.98);
+    box-shadow: 0 1px 6px var(--schaduw);
+  }
+
+  .kaart-streep {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--groen);
+    border-radius: 4px 0 0 4px;
+  }
+
+  .kaart-naam {
+    font-family: 'Lora', serif;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    padding-left: 10px;
+  }
+
+  .kaart-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-left: 10px;
+  }
+
+  .badge {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+
+  .badge-keuken { background: #eef2ef; color: var(--groen); }
+  .badge-niveau { background: #f5efee; color: var(--roos); }
+  .badge-tijd { background: #f0ede8; color: #7a6a5a; }
+
+  .kaart-personen {
+    margin-top: 8px;
+    padding-left: 10px;
+    display: flex;
+    gap: 5px;
+  }
+
+  .avatar {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--groen);
+    color: var(--wit);
+    font-size: 10px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar.roos { background: var(--roos); }
+  .avatar.bruin { background: #8b7355; }
+
+  /* LEEG */
+  .leeg {
+    text-align: center;
+    padding: 60px 30px;
+    color: #aaa;
+  }
+
+  .leeg p { font-size: 14px; line-height: 1.7; }
+
+  /* INVOER SCHERM */
+  .invoer-header {
+    background: var(--roos);
+    padding: 52px 20px 24px;
+  }
+
+  .invoer-header h1 {
+    font-family: 'Lora', serif;
+    font-size: 24px;
+    color: var(--wit);
+  }
+
+  .invoer-header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 300;
+    margin-top: 4px;
+  }
+
+  .formulier {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .veld-groep { display: flex; flex-direction: column; gap: 6px; }
+
+  label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  input[type="text"], textarea, select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--zacht);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--donker);
+    background: var(--wit);
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--groen);
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  .chip-keuze {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .persoon-check {
+    display: flex;
+    gap: 8px;
+  }
+
+  .persoon-btn {
+    flex: 1;
+    padding: 10px;
+    border: 2px solid var(--zacht);
+    border-radius: 10px;
+    background: var(--wit);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .persoon-btn.aan {
+    background: var(--roos);
+    border-color: var(--roos);
+    color: var(--wit);
+  }
+
+  .opslaan-knop {
+    width: 100%;
+    padding: 16px;
+    background: var(--groen);
+    color: var(--wit);
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Lora', serif;
+    font-size: 17px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .opslaan-knop:active { opacity: 0.85; }
+
+  /* BEHEER SCHERM */
+  .beheer-header {
+    background: var(--donker);
+    padding: 52px 20px 24px;
+  }
+
+  .beheer-header h1 {
+    font-family: 'Lora', serif;
+    font-size: 24px;
+    color: var(--wit);
+  }
+
+  .beheer-header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 4px;
+  }
+
+  .beheer-sectie {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .sectie-titel {
+    font-family: 'Lora', serif;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .keuken-lijst {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .keuken-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--wit);
+    padding: 12px 14px;
+    border-radius: 10px;
+    box-shadow: 0 1px 6px var(--schaduw);
+  }
+
+  .keuken-item span {
+    font-size: 15px;
+  }
+
+  .verwijder-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: #fee;
+    color: #c55;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .toevoegen-rij {
+    display: flex;
+    gap: 8px;
+  }
+
+  .toevoegen-rij input {
+    flex: 1;
+  }
+
+  .plus-knop {
+    padding: 12px 16px;
+    background: var(--groen);
+    color: var(--wit);
+    border: none;
+    border-radius: 10px;
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  /* DETAIL OVERLAY */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    align-items: flex-end;
+  }
+
+  .overlay.open { display: flex; }
+
+  .detail-kaart {
+    background: var(--creme);
+    border-radius: 24px 24px 0 0;
+    padding: 24px 24px 40px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .detail-naam {
+    font-family: 'Lora', serif;
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  .detail-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .detail-sectie {
+    margin-bottom: 14px;
+  }
+
+  .detail-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #999;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .detail-waarde {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .sluit-knop {
+    width: 100%;
+    padding: 14px;
+    background: var(--donker);
+    color: var(--wit);
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 16px;
+  }
+
+  .delete-knop {
+    width: 100%;
+    padding: 12px;
+    background: none;
+    color: #c55;
+    border: 1.5px solid #fcc;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  .grip {
+    width: 40px; height: 4px;
+    background: var(--zacht);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--donker);
+    color: var(--wit);
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 300;
+    white-space: nowrap;
+  }
+
+  .toast.zichtbaar {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* TELLER */
+  .teller {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+
+<!-- INSPIRATIE SCHERM -->
+<div class="scherm actief" id="scherm-inspiratie">
+  <div class="header">
+    <h1>Wat eten we vanavond?</h1>
+    <p id="teller-tekst">Laden…</p>
+  </div>
+
+  <div class="filterbar">
+    <div class="filter-rij" id="filter-keuken"></div>
+    <div class="filter-rij">
+      <button class="chip" data-filter="niveau" data-waarde="Makkelijk" onclick="toggleFilter(this)">Makkelijk</button>
+      <button class="chip" data-filter="niveau" data-waarde="Gemiddeld" onclick="toggleFilter(this)">Gemiddeld</button>
+      <button class="chip" data-filter="niveau" data-waarde="Bewerkelijk" onclick="toggleFilter(this)">Bewerkelijk</button>
+    </div>
+    <div class="filter-rij">
+      <button class="chip" data-filter="tijd" data-waarde="Snel" onclick="toggleFilter(this)">⚡ Snel</button>
+      <button class="chip" data-filter="tijd" data-waarde="Normaal" onclick="toggleFilter(this)">⏱ Normaal</button>
+      <button class="chip" data-filter="tijd" data-waarde="Lang" onclick="toggleFilter(this)">🕐 Duurt even</button>
+    </div>
+    <div class="filter-rij">
+      <button class="chip persoon" data-filter="persoon" data-waarde="Peter" onclick="toggleFilter(this)">Peter</button>
+      <button class="chip persoon" data-filter="persoon" data-waarde="Annemarie" onclick="toggleFilter(this)">Annemarie</button>
+      <button class="chip persoon" data-filter="persoon" data-waarde="Lotte" onclick="toggleFilter(this)">Lotte</button>
+    </div>
+  </div>
+
+  <button class="verrassing-knop" onclick="verrassing()">✨ Verras me</button>
+
+  <div class="kaarten" id="kaarten-lijst"></div>
+</div>
+
+<!-- INVOER SCHERM -->
+<div class="scherm" id="scherm-invoer">
+  <div class="invoer-header">
+    <h1>Gerecht toevoegen</h1>
+    <p>Vul de details in</p>
+  </div>
+
+  <div class="formulier">
+    <div class="veld-groep">
+      <label>Naam van het gerecht *</label>
+      <input type="text" id="in-naam" placeholder="bijv. Spaghetti bolognese">
+    </div>
+
+    <div class="veld-groep">
+      <label>Type keuken</label>
+      <div class="chip-keuze" id="in-keuken"></div>
+    </div>
+
+    <div class="veld-groep">
+      <label>Niveau</label>
+      <div class="filter-rij">
+        <button class="chip" data-groep="niveau" data-waarde="Makkelijk" onclick="toggleInvoer(this)">Makkelijk</button>
+        <button class="chip" data-groep="niveau" data-waarde="Gemiddeld" onclick="toggleInvoer(this)">Gemiddeld</button>
+        <button class="chip" data-groep="niveau" data-waarde="Bewerkelijk" onclick="toggleInvoer(this)">Bewerkelijk</button>
+      </div>
+    </div>
+
+    <div class="veld-groep">
+      <label>Tijdsinschatting</label>
+      <div class="filter-rij">
+        <button class="chip" data-groep="tijd" data-waarde="Snel" onclick="toggleInvoer(this)">⚡ Snel (&lt;30 min)</button>
+        <button class="chip" data-groep="tijd" data-waarde="Normaal" onclick="toggleInvoer(this)">⏱ Normaal (30–60 min)</button>
+        <button class="chip" data-groep="tijd" data-waarde="Lang" onclick="toggleInvoer(this)">🕐 Lang (&gt;60 min)</button>
+      </div>
+    </div>
+
+    <div class="veld-groep">
+      <label>Ingrediënten (globaal)</label>
+      <textarea id="in-ingredienten" placeholder="bijv. kip, rijst, paprika, knoflook"></textarea>
+    </div>
+
+    <div class="veld-groep">
+      <label>Favoriet van</label>
+      <div class="persoon-check">
+        <button class="persoon-btn" data-persoon="Peter" onclick="togglePersoon(this)">Peter</button>
+        <button class="persoon-btn" data-persoon="Annemarie" onclick="togglePersoon(this)">Annemarie</button>
+        <button class="persoon-btn" data-persoon="Lotte" onclick="togglePersoon(this)">Lotte</button>
+      </div>
+    </div>
+
+    <div class="veld-groep">
+      <label>Notities (optioneel)</label>
+      <textarea id="in-notities" placeholder="bijv. lekker in de zomer, of: altijd extra kaas"></textarea>
+    </div>
+
+    <button class="opslaan-knop" onclick="slaOp()">Gerecht opslaan</button>
+  </div>
+</div>
+
+<!-- BEHEER SCHERM -->
+<div class="scherm" id="scherm-beheer">
+  <div class="beheer-header">
+    <h1>Instellingen</h1>
+    <p>Beheer keukentypes</p>
+  </div>
+
+  <div class="beheer-sectie">
+    <div>
+      <div class="sectie-titel">Keukentypes</div>
+      <div class="keuken-lijst" id="keuken-beheer-lijst"></div>
+      <div class="toevoegen-rij" style="margin-top: 10px;">
+        <input type="text" id="nieuw-keuken" placeholder="Nieuwe keuken toevoegen…">
+        <button class="plus-knop" onclick="voegKeukenToe()">+</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sectie-titel">Data</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button onclick="exporteerData()" style="padding:12px; border-radius:10px; border:1.5px solid var(--zacht); background:var(--wit); font-family:'DM Sans',sans-serif; font-size:14px; cursor:pointer;">
+          📥 Exporteer als JSON
+        </button>
+        <label style="padding:12px; border-radius:10px; border:1.5px solid var(--zacht); background:var(--wit); font-size:14px; cursor:pointer; text-transform:none; letter-spacing:0; font-weight:400; color:var(--donker); text-align:center; display:block;">
+          📤 Importeer JSON
+          <input type="file" accept=".json" onchange="importeerData(event)" style="display:none;">
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL OVERLAY -->
+<div class="overlay" id="overlay" onclick="sluitOverlay(event)">
+  <div class="detail-kaart" id="detail-inhoud">
+    <div class="grip"></div>
+    <div id="detail-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- NAVIGATIE -->
+<nav>
+  <button class="actief" id="nav-inspiratie" onclick="navigeer('inspiratie')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+    Avondeten
+  </button>
+  <button id="nav-invoer" onclick="navigeer('invoer')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Toevoegen
+  </button>
+  <button id="nav-beheer" onclick="navigeer('beheer')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+    Beheer
+  </button>
+</nav>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────
+let gerechten = JSON.parse(localStorage.getItem('gerechten') || '[]');
+let keukens = JSON.parse(localStorage.getItem('keukens') || '["Hollands","Italiaans","Mexicaans","Aziatisch","Mediterraan","Makkelijk/snel","Soep","Vegetarisch"]');
+let actieveFilters = { keuken: [], niveau: [], tijd: [], persoon: [] };
+let invoerData = { keuken: null, niveau: null, tijd: null, personen: [] };
+
+// ─── OPSLAAN ─────────────────────────────────────────────────
+function slaGerechtenOp() { localStorage.setItem('gerechten', JSON.stringify(gerechten)); }
+function slaKeukensOp() { localStorage.setItem('keukens', JSON.stringify(keukens)); }
+
+// ─── NAVIGATIE ───────────────────────────────────────────────
+function navigeer(scherm) {
+  document.querySelectorAll('.scherm').forEach(s => s.classList.remove('actief'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('actief'));
+  document.getElementById('scherm-' + scherm).classList.add('actief');
+  document.getElementById('nav-' + scherm).classList.add('actief');
+  if (scherm === 'invoer') resetInvoer();
+  if (scherm === 'beheer') renderKeukenBeheer();
+  if (scherm === 'inspiratie') renderKaarten();
+}
+
+// ─── FILTERS ─────────────────────────────────────────────────
+function toggleFilter(btn) {
+  const filter = btn.dataset.filter;
+  const waarde = btn.dataset.waarde;
+  const idx = actieveFilters[filter].indexOf(waarde);
+  if (idx >= 0) {
+    actieveFilters[filter].splice(idx, 1);
+    btn.classList.remove('aan');
+  } else {
+    actieveFilters[filter].push(waarde);
+    btn.classList.add('aan');
+  }
+  renderKaarten();
+}
+
+function gefilterdeGerechten() {
+  return gerechten.filter(g => {
+    if (actieveFilters.keuken.length && !actieveFilters.keuken.includes(g.keuken)) return false;
+    if (actieveFilters.niveau.length && !actieveFilters.niveau.includes(g.niveau)) return false;
+    if (actieveFilters.tijd.length && !actieveFilters.tijd.includes(g.tijd)) return false;
+    if (actieveFilters.persoon.length && !actieveFilters.persoon.some(p => g.personen.includes(p))) return false;
+    return true;
+  });
+}
+
+// ─── RENDER KAARTEN ──────────────────────────────────────────
+function renderKaarten() {
+  const lijst = document.getElementById('kaarten-lijst');
+  const resultaten = gefilterdeGerechten();
+  const teller = document.getElementById('teller-tekst');
+  teller.textContent = gerechten.length === 0
+    ? 'Nog geen gerechten — voeg er een toe!'
+    : `${resultaten.length} van ${gerechten.length} gerechten`;
+
+  if (resultaten.length === 0) {
+    lijst.innerHTML = `<div class="leeg"><p>${gerechten.length === 0 ? 'Je catalogus is nog leeg.<br>Ga naar Toevoegen om te beginnen.' : 'Geen gerechten gevonden<br>met deze filters.'}</p></div>`;
+    return;
+  }
+
+  lijst.innerHTML = resultaten.map((g, i) => `
+    <div class="kaart" onclick="openDetail('${g.id}')">
+      <div class="kaart-streep" style="background:${kleurVoorKeuken(g.keuken)}"></div>
+      <div class="kaart-naam">${g.naam}</div>
+      <div class="kaart-meta">
+        ${g.keuken ? `<span class="badge badge-keuken">${g.keuken}</span>` : ''}
+        ${g.niveau ? `<span class="badge badge-niveau">${g.niveau}</span>` : ''}
+        ${g.tijd ? `<span class="badge badge-tijd">${tijdLabel(g.tijd)}</span>` : ''}
+      </div>
+      ${g.personen && g.personen.length ? `
+      <div class="kaart-personen">
+        ${g.personen.map(p => `<div class="avatar ${avatarKleur(p)}" title="${p}">${p[0]}</div>`).join('')}
+      </div>` : ''}
+    </div>
+  `).join('');
+}
+
+function kleurVoorKeuken(k) {
+  const kleuren = ['#5d7466','#a67c76','#7a8c6e','#c49a6c','#6b8fad','#9b7cb3','#c47a5a','#5a8a7a'];
+  if (!k) return '#ccc';
+  let hash = 0;
+  for (let c of k) hash = (hash * 31 + c.charCodeAt(0)) & 0xffff;
+  return kleuren[hash % kleuren.length];
+}
+
+function avatarKleur(naam) {
+  if (naam === 'Peter') return 'bruin';
+  if (naam === 'Lotte') return 'roos';
+  return '';
+}
+
+function tijdLabel(t) {
+  if (t === 'Snel') return '⚡ Snel';
+  if (t === 'Lang') return '🕐 Lang';
+  return '⏱ Normaal';
+}
+
+// ─── DETAIL ──────────────────────────────────────────────────
+function openDetail(id) {
+  const g = gerechten.find(x => x.id === id);
+  if (!g) return;
+  document.getElementById('detail-body').innerHTML = `
+    <div class="detail-naam">${g.naam}</div>
+    <div class="detail-badges">
+      ${g.keuken ? `<span class="badge badge-keuken">${g.keuken}</span>` : ''}
+      ${g.niveau ? `<span class="badge badge-niveau">${g.niveau}</span>` : ''}
+      ${g.tijd ? `<span class="badge badge-tijd">${tijdLabel(g.tijd)}</span>` : ''}
+    </div>
+    ${g.personen && g.personen.length ? `
+    <div class="detail-sectie">
+      <div class="detail-label">Favoriet van</div>
+      <div class="detail-waarde">${g.personen.join(', ')}</div>
+    </div>` : ''}
+    ${g.ingredienten ? `
+    <div class="detail-sectie">
+      <div class="detail-label">Ingrediënten</div>
+      <div class="detail-waarde">${g.ingredienten}</div>
+    </div>` : ''}
+    ${g.notities ? `
+    <div class="detail-sectie">
+      <div class="detail-label">Notities</div>
+      <div class="detail-waarde">${g.notities}</div>
+    </div>` : ''}
+    <div class="detail-sectie">
+      <div class="detail-label">Toegevoegd op</div>
+      <div class="detail-waarde">${new Date(g.datum).toLocaleDateString('nl-NL')}</div>
+    </div>
+    <button class="sluit-knop" onclick="sluitOverlay()">Sluiten</button>
+    <button class="delete-knop" onclick="verwijderGerecht('${g.id}')">Verwijder dit gerecht</button>
+  `;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function sluitOverlay(e) {
+  if (!e || e.target === document.getElementById('overlay')) {
+    document.getElementById('overlay').classList.remove('open');
+  }
+}
+
+function verwijderGerecht(id) {
+  if (!confirm('Gerecht verwijderen?')) return;
+  gerechten = gerechten.filter(g => g.id !== id);
+  slaGerechtenOp();
+  sluitOverlay();
+  renderKaarten();
+  toonToast('Gerecht verwijderd');
+}
+
+// ─── VERRASSING ──────────────────────────────────────────────
+function verrassing() {
+  const lijst = gefilterdeGerechten();
+  if (!lijst.length) { toonToast('Geen gerechten gevonden'); return; }
+  const g = lijst[Math.floor(Math.random() * lijst.length)];
+  openDetail(g.id);
+}
+
+// ─── INVOER ──────────────────────────────────────────────────
+function resetInvoer() {
+  invoerData = { keuken: null, niveau: null, tijd: null, personen: [] };
+  document.getElementById('in-naam').value = '';
+  document.getElementById('in-ingredienten').value = '';
+  document.getElementById('in-notities').value = '';
+  document.querySelectorAll('[data-groep]').forEach(b => b.classList.remove('aan'));
+  document.querySelectorAll('.persoon-btn').forEach(b => b.classList.remove('aan'));
+  renderKeukensInvoer();
+}
+
+function toggleInvoer(btn) {
+  const groep = btn.dataset.groep;
+  const waarde = btn.dataset.waarde;
+  document.querySelectorAll(`[data-groep="${groep}"]`).forEach(b => b.classList.remove('aan'));
+  if (invoerData[groep] === waarde) {
+    invoerData[groep] = null;
+  } else {
+    invoerData[groep] = waarde;
+    btn.classList.add('aan');
+  }
+}
+
+function togglePersoon(btn) {
+  const p = btn.dataset.persoon;
+  const idx = invoerData.personen.indexOf(p);
+  if (idx >= 0) {
+    invoerData.personen.splice(idx, 1);
+    btn.classList.remove('aan');
+  } else {
+    invoerData.personen.push(p);
+    btn.classList.add('aan');
+  }
+}
+
+function slaOp() {
+  const naam = document.getElementById('in-naam').value.trim();
+  if (!naam) { toonToast('Vul een naam in'); return; }
+  const gerecht = {
+    id: Date.now().toString(),
+    naam,
+    keuken: invoerData.keuken,
+    niveau: invoerData.niveau,
+    tijd: invoerData.tijd,
+    personen: [...invoerData.personen],
+    ingredienten: document.getElementById('in-ingredienten').value.trim(),
+    notities: document.getElementById('in-notities').value.trim(),
+    datum: new Date().toISOString()
+  };
+  gerechten.push(gerecht);
+  slaGerechtenOp();
+  toonToast('Gerecht opgeslagen! ✓');
+  setTimeout(() => navigeer('inspiratie'), 800);
+}
+
+// ─── KEUKEN CHIPS (inspiratie) ────────────────────────────────
+function renderKeukensFilter() {
+  const c = document.getElementById('filter-keuken');
+  c.innerHTML = keukens.map(k => `
+    <button class="chip" data-filter="keuken" data-waarde="${k}" onclick="toggleFilter(this)">${k}</button>
+  `).join('');
+}
+
+function renderKeukensInvoer() {
+  const c = document.getElementById('in-keuken');
+  c.innerHTML = keukens.map(k => `
+    <button class="chip" data-groep="keuken" data-waarde="${k}" onclick="toggleInvoerKeuken(this)">${k}</button>
+  `).join('');
+}
+
+function toggleInvoerKeuken(btn) {
+  document.querySelectorAll('[data-groep="keuken"]').forEach(b => b.classList.remove('aan'));
+  if (invoerData.keuken === btn.dataset.waarde) {
+    invoerData.keuken = null;
+  } else {
+    invoerData.keuken = btn.dataset.waarde;
+    btn.classList.add('aan');
+  }
+}
+
+// ─── KEUKENBEHEER ─────────────────────────────────────────────
+function renderKeukenBeheer() {
+  const lijst = document.getElementById('keuken-beheer-lijst');
+  lijst.innerHTML = keukens.map((k, i) => `
+    <div class="keuken-item">
+      <span>${k}</span>
+      <button class="verwijder-btn" onclick="verwijderKeuken(${i})">×</button>
+    </div>
+  `).join('');
+}
+
+function verwijderKeuken(i) {
+  keukens.splice(i, 1);
+  slaKeukensOp();
+  renderKeukenBeheer();
+  renderKeukensFilter();
+  renderKeukensInvoer();
+}
+
+function voegKeukenToe() {
+  const input = document.getElementById('nieuw-keuken');
+  const val = input.value.trim();
+  if (!val) return;
+  if (keukens.includes(val)) { toonToast('Bestaat al'); return; }
+  keukens.push(val);
+  slaKeukensOp();
+  input.value = '';
+  renderKeukenBeheer();
+  renderKeukensFilter();
+  toonToast('Keukentype toegevoegd ✓');
+}
+
+// ─── EXPORT / IMPORT ──────────────────────────────────────────
+function exporteerData() {
+  const data = { gerechten, keukens, exportDatum: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'avondeten-backup.json';
+  a.click();
+}
+
+function importeerData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.gerechten) { gerechten = data.gerechten; slaGerechtenOp(); }
+      if (data.keukens) { keukens = data.keukens; slaKeukensOp(); }
+      renderKaarten();
+      renderKeukenBeheer();
+      renderKeukensFilter();
+      toonToast('Import geslaagd ✓');
+    } catch { toonToast('Ongeldig bestand'); }
+  };
+  reader.readAsText(file);
+}
+
+// ─── TOAST ───────────────────────────────────────────────────
+function toonToast(bericht) {
+  const t = document.getElementById('toast');
+  t.textContent = bericht;
+  t.classList.add('zichtbaar');
+  setTimeout(() => t.classList.remove('zichtbaar'), 2000);
+}
+
+// ─── INIT ────────────────────────────────────────────────────
+renderKeukensFilter();
+renderKeukensInvoer();
+renderKaarten();
+</script>
+</body>
+</html>
